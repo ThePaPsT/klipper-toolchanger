@@ -362,13 +362,10 @@ class ProbeEndstopWrapper:
         self.query_endstop = self.mcu_endstop.query_endstop
 
     def _get_steppers(self):
-        if self.idex and self.axis == 'x':
-            dual_carriage = self.printer.lookup_object('dual_carriage')
-            axis = "xyz".index(self.axis)
-            prime_rail = dual_carriage.get_primary_rail(axis)
-            return prime_rail.get_steppers()
-        else:
-            return self.mcu_endstop.get_steppers()
+        if self.axis in ('x', 'y', 'z'):
+            return [s for s in self.mcu_endstop.get_steppers()
+                if s.is_active_axis(self.axis)]
+        return self.mcu_endstop.get_steppers()
 
     def _handle_mcu_identify(self):
         kin = self.printer.lookup_object('toolhead').get_kinematics()
